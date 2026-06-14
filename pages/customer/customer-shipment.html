@@ -331,6 +331,11 @@
                             return;
                         }
 
+                        if (data.shipment && data.shipment.id) {
+                            window.location.href = '../driver/route-details.html?shipment_id=' + data.shipment.id;
+                            return;
+                        }
+
                         var order = data.order || {};
 
                         // Order Details
@@ -447,7 +452,7 @@
                             });
 
                             card.addEventListener('click', function () {
-                                window.location.href = 'customer-shipment.html?order_id=' + item.order_id;
+                                window.location.href = '../driver/route-details.html?shipment_id=' + item.shipment_id;
                             });
 
                             var left = document.createElement('div');

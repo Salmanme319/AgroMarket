@@ -114,3 +114,23 @@
     align-items: flex-start;
   }
 }
+
+@media (max-width: 700px) {
+  .feedback-title {
+    font-size: 1.5rem;
+  }
+
+  .feedback-card {
+    padding: 14px 12px;
+  }
+
+  .reply-btn-alt {
+    width: 100%;
+    min-width: unset;
+  }
+
+  .feedback-left p {
+    max-width: 100%;
+    white-space: normal;
+  }
+}

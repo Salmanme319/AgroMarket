@@ -160,7 +160,10 @@
 
             <!-- Timeline -->
             <div class="timeline-card">
-                <h3>&#128203; Shipment History</h3>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px;">
+                    <h3 style="margin:0;">&#128203; Shipment History</h3>
+                    <a id="viewLiveTimelineBtn" href="#" style="display:none; background: rgba(124, 184, 67, 0.1); border: 1px solid rgba(124, 184, 67, 0.3); color: #7cb843; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 0.8rem; font-weight: 600;">View Live Tracking Screen &nbsp;🗺</a>
+                </div>
                 <div id="timelineContainer" class="timeline">
                     <p class="timeline-empty">No shipment events yet.</p>
                 </div>
@@ -332,6 +335,12 @@
                         if (data.shipment) {
                             noShipmentMsg.style.display = 'none';
                             var ship = data.shipment;
+                            if (ship.id) {
+                                document.getElementById('viewLiveTimelineBtn').href = '../driver/route-details.html?shipment_id=' + ship.id;
+                                document.getElementById('viewLiveTimelineBtn').style.display = 'inline-block';
+                            } else {
+                                document.getElementById('viewLiveTimelineBtn').style.display = 'none';
+                            }
                             shipStatus.value = ship.status || 'preparing';
                             shipLocation.value = ship.current_location || '';
                             if (ship.estimated_delivery) {
@@ -341,6 +350,7 @@
                         } else {
                             noShipmentMsg.style.display = 'block';
                             updateCard.style.display = 'none';
+                            document.getElementById('viewLiveTimelineBtn').style.display = 'none';
                         }
 
                         renderTimeline(data.events || []);

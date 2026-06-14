@@ -23,11 +23,12 @@ $roleAliasMap = [
     'consumer' => 'consumer',
     'customer' => 'consumer',
     'admin' => 'admin',
+    'driver' => 'driver',
 ];
 
 $role = $roleAliasMap[$roleInput] ?? 'consumer';
 
-if (!in_array($role, ['farmer', 'consumer', 'admin'], true)) {
+if (!in_array($role, ['farmer', 'consumer', 'admin', 'driver'], true)) {
     $role = 'consumer';
 }
 

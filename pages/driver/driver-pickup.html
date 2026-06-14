@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Confirm Shipment Pickup - AgroMarket</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="../../assets/css/farmer-dashboard.css" />
+    <style>
+        .pickup-container {
+            max-width: 650px;
+            margin: 30px auto;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(124, 184, 67, 0.28);
+            border-radius: 16px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .pickup-header {
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 20px;
+        }
+
+        .recipient-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .recipient-info h3 {
+            margin: 0;
+            color: #fff;
+            font-size: 1.1rem;
+        }
+
+        .recipient-info p {
+            margin: 4px 0 0;
+            color: #bcc8b6;
+            font-size: 0.88rem;
+        }
+
+        .contact-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-contact {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-contact:hover {
+            background: rgba(124, 184, 67, 0.15);
+            border-color: #7cb843;
+            color: #fff;
+        }
+
+        .btn-contact.phone-call {
+            background: rgba(124, 184, 67, 0.1);
+            border-color: rgba(124, 184, 67, 0.3);
+            color: #7cb843;
+        }
+
+        .btn-contact.phone-call:hover {
+            background: #7cb843;
+            color: #0b1504;
+        }
+
+        .package-details-list {
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 12px;
+            padding: 15px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .package-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.88rem;
+        }
+
+        .package-item:last-child {
+            border-bottom: none;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-control {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            width: 100%;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: #7cb843;
+        }
+
+        .btn-pickup-confirm {
+            background: #7cb843;
+            color: #0b1504;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+            display: block;
+            transition: all 0.25s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-pickup-confirm:hover {
+            background: #8ecf4e;
+            box-shadow: 0 4px 15px rgba(124, 184, 67, 0.4);
+            transform: translateY(-1px);
+        }
+
+        /* Mock Msg Modal */
+        .msg-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .msg-dialog {
+            background: rgba(11, 21, 4, 0.95);
+            border: 1px solid #7cb843;
+            border-radius: 16px;
+            padding: 25px;
+            width: 90%;
+            max-width: 450px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .msg-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn-msg-cancel {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #bcc8b6;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .btn-msg-send {
+            background: #7cb843;
+            color: #0b1504;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: rgba(11, 21, 4, 0.95);
+            border: 1px solid #7cb843;
+            color: #fff;
+            padding: 15px 24px;
+            border-radius: 8px;
+            z-index: 1100;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: none;
+        }
+
+        /* Mobile Responsive Overrides */
+        @media (max-width: 768px) {
+            .pickup-container {
+                margin: 16px auto;
+                padding: 20px;
+                width: 100%;
+            }
+            .recipient-card {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .contact-actions {
+                flex-direction: column;
+            }
+            .btn-contact {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* Mobile header stacking */
+        .overview-head-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        @media (max-width: 768px) {
+            .overview-head-flex {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+                margin-bottom: 14px;
+            }
+            .overview-head-flex > a,
+            .overview-head-flex a[style] {
+                align-self: flex-start;
+                color: #8fa088;
+                text-decoration: none;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="dashboard-page">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div>
+                <div class="profile-block">
+                    <img id="sidebarProfileImage" src="../../figma/images (5).jpg" alt="Driver profile"
+                        class="profile-image" />
+                    <h2 id="sidebarProfileName" class="profile-name">My Driver Account</h2>
+                    <p id="sidebarProfileLocation" class="profile-location">Loading...</p>
+                </div>
+
+                <nav class="menu" aria-label="Sidebar menu">
+                    <a href="../../pages/customer/customer-marketplace.html" class="menu-item">
+                        <span class="menu-icon">&#9635;</span>
+                        Product
+                    </a>
+                    <a href="driver-dashboard.html" class="menu-item active">
+                        <span class="menu-icon">&#9638;</span>
+                        Overview
+                    </a>
+                    <a href="driver-dashboard.html?tab=active" class="menu-item">
+                        <span class="menu-icon">&#128666;</span>
+                        My Deliveries
+                    </a>
+                    <a href="driver-account.html" class="menu-item">
+                        <span class="menu-icon">&#9787;</span>
+                        Account Info
+                    </a>
+                </nav>
+            </div>
+
+            <a href="../../api/auth/logout.php" class="logout-btn">Logout</a>
+        </aside>
+
+        <!-- Main Panel -->
+        <section class="main-panel">
+            <header class="overview-head overview-head-flex">
+                <div>
+                    <h1>Confirm <span>Pickup</span></h1>
+                    <p id="dashboardSubline">Verify goods with farmer and contact recipient before dispatching.</p>
+                </div>
+                <a href="driver-dashboard.html?tab=active" style="color:#8fa088; text-decoration:none; font-size:0.85rem;">← Cancel Pickup</a>
+            </header>
+
+            <div class="pickup-container">
+                <div class="pickup-header">
+                    <h2 id="pickupOrderCode" style="color: #7cb843; font-weight: 700; margin: 0 0 5px;">Order #ORD-LOADING</h2>
+                    <p id="pickupTrackingCode" style="font-size: 0.82rem; color: #8fa088; margin: 0;">Tracking ID: -</p>
+                </div>
+
+                <!-- Recipient Contact Card -->
+                <div class="recipient-card">
+                    <div class="recipient-info">
+                        <h3 id="recipientName">Loading Recipient...</h3>
+                        <p id="recipientAddress">Delivery location loader...</p>
+                    </div>
+                    <div class="contact-actions">
+                        <a href="#" id="callRecipientBtn" class="btn-contact phone-call">
+                            <span>📞</span> Call
+                        </a>
+                        <button type="button" class="btn-contact" onclick="openMessageModal()">
+                            <span>💬</span> Message
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Package Details -->
+                <div class="package-details-list">
+                    <h3 style="margin: 0 0 10px; font-size: 0.9rem; color: #8fa088; text-transform: uppercase;">Package Content Check</h3>
+                    <div id="productsCheckBody">
+                        <p style="color:#bcc8b6; font-size:0.85rem;">Checking contents...</p>
+                    </div>
+                </div>
+
+                <!-- Date Estimate Selector -->
+                <div class="form-group">
+                    <label for="estimatedDeliveryInput" style="font-size: 0.88rem; color: #8fa088;">Estimated Delivery Date</label>
+                    <input type="date" id="estimatedDeliveryInput" class="form-control" />
+                </div>
+
+                <button type="button" id="confirmPickupBtn" class="btn-pickup-confirm" onclick="confirmPickup()">Confirm Pickup &amp; Start Transit</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Mock SMS Modal -->
+    <div id="msgModal" class="msg-modal">
+        <div class="msg-dialog">
+            <h3 style="color:#7cb843; margin:0 0 5px;">Send Alert Message</h3>
+            <p style="font-size:0.8rem; color:#8fa088; margin:0 0 10px;">Write a message to the recipient below.</p>
+            <textarea id="msgTextArea" class="form-control" rows="4" placeholder="Hello, I have picked up your package from the farmer and I'm heading towards your location..."></textarea>
+            <div class="msg-buttons">
+                <button type="button" class="btn-msg-cancel" onclick="closeMessageModal()">Cancel</button>
+                <button type="button" class="btn-msg-send" onclick="sendMockMessage()">Send Message</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Toast -->
+    <div id="toastAlert" class="toast">Message sent successfully!</div>
+
+    <script src="../../assets/js/driver-sidebar.js"></script>
+    <script>
+        var params = new URLSearchParams(window.location.search);
+        var shipmentId = Number(params.get('shipment_id') || 0);
+
+        if (shipmentId <= 0) {
+            window.location.href = 'driver-dashboard.html';
+        }
+
+        var shipmentData = null;
+
+        // Set default estimated delivery date to 2 days from now
+        var defaultEstDate = new Date();
+        defaultEstDate.setDate(defaultEstDate.getDate() + 2);
+        var dateFormatted = defaultEstDate.toISOString().split('T')[0];
+        document.getElementById('estimatedDeliveryInput').value = dateFormatted;
+
+        function showToast(message) {
+            var toast = document.getElementById('toastAlert');
+            toast.textContent = message;
+            toast.style.display = 'block';
+            setTimeout(function () {
+                toast.style.display = 'none';
+            }, 3500);
+        }
+
+        function openMessageModal() {
+            document.getElementById('msgModal').style.display = 'flex';
+        }
+
+        function closeMessageModal() {
+            document.getElementById('msgModal').style.display = 'none';
+        }
+
+        function sendMockMessage() {
+            var text = document.getElementById('msgTextArea').value.trim();
+            if (text === '') return;
+            
+            closeMessageModal();
+            showToast("Message successfully sent to recipient's inbox!");
+            document.getElementById('msgTextArea').value = '';
+        }
+
+        function loadShipmentDetails() {
+            fetch('../../api/driver/driver-shipments.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ action: 'get_shipment', shipment_id: shipmentId })
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (data && data.ok && data.shipment) {
+                    shipmentData = data.shipment;
+                    
+                    document.getElementById('pickupOrderCode').textContent = 'Order #' + (shipmentData.order_code || 'ORD-UNKNOWN');
+                    document.getElementById('pickupTrackingCode').textContent = 'Tracking ID: ' + (shipmentData.tracking_code || '-');
+                    document.getElementById('recipientName').textContent = shipmentData.consumer_name;
+                    document.getElementById('recipientAddress').textContent = shipmentData.shipping_address;
+                    
+                    // Set phone call link
+                    if (shipmentData.consumer_phone) {
+                        document.getElementById('callRecipientBtn').href = 'tel:' + shipmentData.consumer_phone;
+                    }
+
+                    // Render products checklist
+                    var checkBody = document.getElementById('productsCheckBody');
+                    checkBody.innerHTML = '';
+                    
+                    if (shipmentData.products && shipmentData.products.length > 0) {
+                        shipmentData.products.forEach(function (p) {
+                            var itemRow = document.createElement('div');
+                            itemRow.className = 'package-item';
+                            itemRow.innerHTML = `
+                                <span>⬜ &nbsp; ${p.product_name_snapshot}</span>
+                                <strong>${Number(p.qty).toFixed(0)} units</strong>
+                            `;
+                            checkBody.appendChild(itemRow);
+                        });
+                    } else {
+                        checkBody.innerHTML = '<p style="color:#bcc8b6; font-size:0.85rem;">No items found.</p>';
+                    }
+                } else {
+                    window.location.href = 'driver-dashboard.html';
+                }
+            })
+            .catch(function (e) {
+                console.error(e);
+                window.location.href = 'driver-dashboard.html';
+            });
+        }
+
+        function confirmPickup() {
+            var dateVal = document.getElementById('estimatedDeliveryInput').value;
+            var btn = document.getElementById('confirmPickupBtn');
+            btn.disabled = true;
+            btn.textContent = 'Processing...';
+
+            fetch('../../api/driver/driver-shipment-action.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({
+                    action: 'confirm_pickup',
+                    shipment_id: shipmentId,
+                    estimated_delivery: dateVal
+                })
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (data && data.ok) {
+                    window.location.href = 'route-details.html?shipment_id=' + shipmentId;
+                } else {
+                    alert(data.message || 'Failed to confirm pickup.');
+                    btn.disabled = false;
+                    btn.textContent = 'Confirm Pickup & Start Transit';
+                }
+            })
+            .catch(function (err) {
+                alert('Network error confirming pickup.');
+                btn.disabled = false;
+                btn.textContent = 'Confirm Pickup & Start Transit';
+            });
+        }
+
+        loadShipmentDetails();
+    </script>
+</body>
+
+</html>

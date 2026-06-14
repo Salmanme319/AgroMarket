@@ -185,11 +185,6 @@
   .order-list-wrap {
     overflow-x: auto;
   }
-
-  .order-list-head,
-  .order-row {
-    min-width: 1080px;
-  }
 }
 
 @media (max-width: 1024px) {
@@ -199,5 +194,110 @@
 
   .orders-title {
     font-size: 1.8rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .order-list-head {
+    display: none !important;
+  }
+
+  .orders-rows {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .order-row {
+    display: grid !important;
+    grid-template-columns: 80px 1fr !important;
+    grid-gap: 8px 14px;
+    min-width: 0 !important;
+    padding: 16px !important;
+    align-items: start !important;
+    position: relative;
+    border-radius: 16px;
+  }
+
+  .order-row .image-col {
+    grid-row: span 6;
+  }
+
+  .order-row .image-col img {
+    width: 100% !important;
+    height: 76px !important;
+    border-radius: 10px;
+  }
+
+  /* Product Name */
+  .order-row > p:nth-child(2) {
+    font-size: 1.05rem !important;
+    font-weight: 700 !important;
+    margin-bottom: 2px;
+    grid-column: 2;
+  }
+
+  /* Qty */
+  .order-row > p:nth-child(3) {
+    font-size: 0.88rem !important;
+    grid-column: 2;
+    color: var(--text-muted);
+  }
+  .order-row > p:nth-child(3)::before {
+    content: 'Qty: ';
+  }
+
+  /* Total / Amount */
+  .order-row > p:nth-child(4) {
+    font-size: 0.95rem !important;
+    color: var(--green-primary) !important;
+    font-weight: 600 !important;
+    grid-column: 2;
+  }
+  .order-row > p:nth-child(4)::before {
+    content: 'Total: ৳';
+  }
+
+  /* Payment */
+  .order-row > p:nth-child(5) {
+    font-size: 0.85rem !important;
+    grid-column: 2;
+    color: var(--text-muted);
+  }
+  .order-row > p:nth-child(5)::before {
+    content: 'Payment: ';
+  }
+
+  /* Order status */
+  .order-row > p:nth-child(6) {
+    font-size: 0.85rem !important;
+    grid-column: 2;
+  }
+  .order-row > p:nth-child(6)::before {
+    content: 'Order: ';
+  }
+
+  /* Shipment status */
+  .order-row > p:nth-child(7) {
+    font-size: 0.85rem !important;
+    grid-column: 2;
+  }
+  .order-row > p:nth-child(7)::before {
+    content: 'Shipment: ';
+  }
+
+  /* Action / Manage Shipment Link */
+  .order-row .shipment-action-cell {
+    grid-column: span 2;
+    margin-top: 10px;
+    width: 100%;
+  }
+
+  .order-row .shipment-manage-link {
+    width: 100%;
+    text-align: center;
+    padding: 10px;
+    justify-content: center;
+    border-radius: 8px;
   }
 }

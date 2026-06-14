@@ -172,3 +172,28 @@
     align-items: flex-start;
   }
 }
+
+@media (max-width: 640px) {
+  .support-main {
+    padding-top: 16px;
+  }
+
+  .support-submit-btn,
+  .refresh-btn {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+    display: flex;
+    align-items: center;
+  }
+
+  .support-textarea {
+    font-size: 1rem;
+  }
+
+  .ticket-item-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}

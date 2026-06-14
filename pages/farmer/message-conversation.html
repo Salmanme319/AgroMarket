@@ -14,16 +14,23 @@
 
 <body>
     <main class="conversation-page">
-        <div class="conversation-top-links">
-            <a href="farmer-feedback.html" class="back-link" aria-label="Back to feedback">&larr;</a>
-            <a href="../../index.html" class="home-link">Home</a>
-        </div>
+        <a href="farmer-feedback.html" class="back-link" aria-label="Back to feedback">&larr;</a>
 
         <section class="profile-area">
-            <img id="participantAvatar" src="../../figma/images (2).jpg" alt="Participant" class="big-avatar" />
-            <div>
-                <h1 id="participantName">Customer</h1>
-                <p id="participantLocation">Loading...</p>
+            <div class="profile-section">
+                <div class="profile-sides">
+                    <div class="profile-side customer-side">
+                        <img id="participantAvatar" src="../../figma/images (2).jpg" alt="Participant" class="side-avatar" />
+                        <div class="farmer-info">
+                            <h2 id="participantName">Customer</h2>
+                            <p id="participantLocation">Loading...</p>
+                        </div>
+                    </div>
+                    <div class="profile-side farmer-side">
+                        <div class="profile-badge">You (Farmer)</div>
+                        <p class="side-label">Your messages</p>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -54,6 +61,7 @@
             var conversationState = document.getElementById('conversationState');
             var msgInput = document.getElementById('msgInput');
             var sendBtn = document.getElementById('sendBtn');
+            var customerName = 'Customer';
 
             if (threadId <= 0) {
                 conversationState.textContent = 'Invalid conversation.';
@@ -103,6 +111,11 @@
 
                     var stack = document.createElement('div');
                     stack.className = 'message-stack';
+
+                    var senderLabel = document.createElement('small');
+                    senderLabel.className = 'message-sender-label';
+                    senderLabel.textContent = item.is_mine ? 'You' : customerName;
+                    stack.appendChild(senderLabel);
 
                     var bubble = document.createElement('div');
                     bubble.className = 'message-bubble';
@@ -187,6 +200,7 @@
                         participantLocation.textContent = participant.location || 'Location not set';
                         participantAvatar.src = participant.image || FALLBACK_AVATAR;
                         participantAvatar.onerror = function () { participantAvatar.src = FALLBACK_AVATAR; };
+                        customerName = participant.name || 'Customer';
 
                         renderMessages(Array.isArray(data.messages) ? data.messages : [], {
                             forceBottom: forceBottom === true

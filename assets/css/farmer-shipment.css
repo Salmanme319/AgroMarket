@@ -228,10 +228,10 @@
 .form-group select,
 .form-group input,
 .form-group textarea {
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(242, 75, 209, 0.12);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-main);
+  background: rgba(40, 41, 40, 0.742);
+  color: rgb(255, 255, 255);
   padding: 10px 12px;
   font-size: 0.9rem;
   font-family: 'Poppins', sans-serif;
@@ -242,7 +242,7 @@
 .form-group select:focus,
 .form-group input:focus,
 .form-group textarea:focus {
-  border-color: rgba(124, 184, 67, 0.6);
+  border-color: rgb(12, 12, 12);
 }
 
 .form-group textarea {
@@ -265,8 +265,8 @@
 .update-btn {
   border: 0;
   border-radius: 10px;
-  background: var(--green-btn);
-  color: #f7fbf5;
+  background: rgb(41, 58, 241);
+  color: #0e0f0e;
   padding: 11px 28px;
   font-weight: 600;
   font-size: 0.92rem;
@@ -413,7 +413,31 @@
 }
 
 @media (max-width: 640px) {
+  .shipment-title {
+    font-size: 1.5rem;
+  }
+
   .order-info-grid {
     grid-template-columns: 1fr;
+  }
+
+  .update-actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .update-btn {
+    width: 100%;
+    padding: 12px;
+  }
+
+  .order-info-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .order-code-badge {
+    align-self: flex-start;
   }
 }

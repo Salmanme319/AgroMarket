@@ -273,13 +273,93 @@
   .products-title {
     font-size: 1.7rem;
   }
+}
 
-  .list-wrap {
-    overflow-x: auto;
+@media (max-width: 900px) {
+  .product-form-grid {
+    grid-template-columns: 1fr;
   }
 
-  .list-head,
+  .post-box {
+    grid-column: span 1;
+  }
+
+  .list-head {
+    display: none !important;
+  }
+
+  .products-rows {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
   .list-row {
-    min-width: 1080px;
+    display: grid !important;
+    grid-template-columns: 100px 1fr !important;
+    grid-gap: 8px 12px;
+    min-width: 0 !important;
+    padding: 16px !important;
+    align-items: start !important;
+    position: relative;
+    border-radius: 16px;
+  }
+
+  .list-row .image-col {
+    grid-row: span 4;
+  }
+
+  .list-row .image-col img {
+    width: 100% !important;
+    height: 90px !important;
+    border-radius: 12px;
+    padding: 4px;
+  }
+
+  /* Title */
+  .list-row > p:nth-child(2) {
+    font-size: 1.1rem !important;
+    font-weight: 700 !important;
+    margin-bottom: 4px;
+    grid-column: 2;
+  }
+
+  /* Price */
+  .list-row > p:nth-child(3) {
+    font-size: 0.95rem !important;
+    color: var(--green-primary) !important;
+    grid-column: 2;
+    font-weight: 600 !important;
+  }
+  .list-row > p:nth-child(3)::before {
+    content: 'Price: ৳';
+  }
+
+  /* Stock */
+  .list-row > p:nth-child(4) {
+    font-size: 0.9rem !important;
+    grid-column: 2;
+    color: var(--text-muted);
+  }
+  .list-row > p:nth-child(4)::before {
+    content: 'Stock: ';
+  }
+
+  /* Category */
+  .list-row > p:nth-child(5) {
+    font-size: 0.85rem !important;
+    grid-column: 2;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 4px 8px;
+    border-radius: 6px;
+    width: max-content;
+  }
+
+  /* Action dot positioning */
+  .list-row .action-wrap {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    grid-column: unset;
   }
 }

@@ -58,28 +58,82 @@ body {
 }
 
 .profile-area {
-  margin-top: 10px;
+  margin-top: 12px;
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 0;
 }
 
-.big-avatar {
-  width: 108px;
-  height: 108px;
+.profile-section {
+  width: 100%;
+}
+
+.profile-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  max-width: 680px;
+}
+
+.profile-side {
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.profile-side.customer-side {
+  background: rgba(124, 184, 67, 0.14);
+  border-color: rgba(124, 184, 67, 0.3);
+}
+
+.profile-side.farmer-side {
+  background: rgba(48, 160, 80, 0.12);
+  border-color: rgba(48, 160, 80, 0.28);
+}
+
+.profile-badge {
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #dff4c6;
+  text-align: center;
+  flex: 1;
+}
+
+.side-label {
+  font-size: 0.82rem;
+  color: #c8e6b3;
+  font-weight: 600;
+}
+
+.side-avatar {
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
-.profile-area h1 {
-  font-size: 2.9rem;
-  line-height: 1;
+.farmer-info {
+  flex: 1;
 }
 
-.profile-area p {
-  margin-top: 4px;
-  color: var(--text-muted);
-  font-size: 1.1rem;
+.farmer-info h2 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #f3f8ee;
+  line-height: 1.2;
+}
+
+.farmer-info p {
+  font-size: 0.78rem;
+  color: #d0dac8;
+  margin-top: 2px;
 }
 
 .messages-list {
@@ -115,8 +169,26 @@ body {
 .message-stack {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   max-width: min(760px, 88vw);
+}
+
+.message-sender-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0 6px;
+}
+
+.message-row.mine .message-sender-label {
+  color: #b9d89a;
+  text-align: right;
+}
+
+.message-row.theirs .message-sender-label {
+  color: #8ab76a;
+  text-align: left;
 }
 
 .message-row.mine .message-stack {
@@ -128,16 +200,18 @@ body {
 }
 
 .message-bubble {
-  background: #171c29;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 22px;
-  padding: 16px 20px 12px;
+  background: linear-gradient(180deg, rgba(48, 160, 80, 0.18), rgba(32, 120, 60, 0.14));
+  border: 1px solid rgba(48, 160, 80, 0.28);
+  border-radius: 18px;
+  padding: 14px 16px 10px;
   max-width: 100%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .message-row.mine .message-bubble {
-  background: #27372a;
-  border-color: rgba(191, 255, 174, 0.2);
+  background: linear-gradient(180deg, rgba(124, 184, 67, 0.22), rgba(108, 170, 60, 0.18));
+  border-color: rgba(124, 184, 67, 0.4);
+  box-shadow: 0 4px 12px rgba(124, 184, 67, 0.12);
 }
 
 .message-bubble p {
@@ -253,13 +327,13 @@ body {
 }
 
 @media (max-width: 900px) {
-  .profile-area h1 {
-    font-size: 2rem;
+  .profile-sides {
+    grid-template-columns: 1fr;
+    max-width: 100%;
   }
 
-  .big-avatar {
-    width: 88px;
-    height: 88px;
+  .farmer-info h2 {
+    font-size: 0.9rem;
   }
 
   .message-bubble p {
@@ -277,5 +351,21 @@ body {
 
   .composer-row button {
     width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .profile-sides {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .profile-side {
+    padding: 12px 14px;
+  }
+
+  .side-avatar {
+    width: 42px;
+    height: 42px;
   }
 }

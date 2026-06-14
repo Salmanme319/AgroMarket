@@ -8,7 +8,7 @@ USE agromarket;
 
 CREATE TABLE users (
 id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-role ENUM('farmer','consumer','admin') NOT NULL DEFAULT 'consumer',
+role ENUM('farmer','consumer','admin','driver') NOT NULL DEFAULT 'consumer',
 full_name VARCHAR(120) NOT NULL,
 email VARCHAR(190) NOT NULL UNIQUE,
 password_hash VARCHAR(255) NOT NULL,

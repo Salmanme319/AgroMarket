@@ -16,10 +16,11 @@ $roleAliasMap = [
     'farmer' => 'farmer',
     'consumer' => 'consumer',
     'customer' => 'consumer',
+    'driver' => 'driver',
 ];
 
 $role = $roleAliasMap[$roleInput] ?? '';
-if (!in_array($role, ['farmer', 'consumer'], true)) {
+if (!in_array($role, ['farmer', 'consumer', 'driver'], true)) {
     header('Location: ../../pages/auth/role-selection.html?error=Invalid+role+selection');
     exit;
 }
@@ -35,6 +36,11 @@ try {
 
     if ($role === 'farmer') {
         header('Location: ../../pages/farmer/farmer-dashboard.html');
+        exit;
+    }
+
+    if ($role === 'driver') {
+        header('Location: ../../pages/driver/driver-dashboard.html');
         exit;
     }
 

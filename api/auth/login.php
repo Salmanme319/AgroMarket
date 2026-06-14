@@ -49,6 +49,11 @@ try {
         exit;
     }
 
+    if ($role === 'driver') {
+        header('Location: ../../pages/driver/driver-dashboard.html');
+        exit;
+    }
+
     if ($role === 'admin') {
         header('Location: ../../pages/admin/admin-dashboard.html');
         exit;

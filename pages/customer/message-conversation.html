@@ -17,10 +17,20 @@
         <a href="customer-feedback.html" class="back-link" aria-label="Back to feedback">&larr;</a>
 
         <section class="profile-area">
-            <img id="participantAvatar" src="../../figma/images (5).jpg" alt="Participant" class="big-avatar" />
-            <div>
-                <h1 id="participantName">Farmer</h1>
-                <p id="participantLocation">Loading...</p>
+            <div class="profile-section">
+                <div class="profile-sides">
+                    <div class="profile-side customer-side">
+                        <div class="profile-badge">You (Customer)</div>
+                        <p class="side-label">Your messages</p>
+                    </div>
+                    <div class="profile-side farmer-side">
+                        <img id="participantAvatar" src="../../figma/images (5).jpg" alt="Participant" class="side-avatar" />
+                        <div class="farmer-info">
+                            <h2 id="participantName">Farmer</h2>
+                            <p id="participantLocation">Loading...</p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -53,6 +63,7 @@
             var conversationState = document.getElementById('conversationState');
             var msgInput = document.getElementById('msgInput');
             var sendBtn = document.getElementById('sendBtn');
+            var farmerName = 'Farmer';
 
             function formatDate(raw) {
                 if (!raw) {
@@ -94,6 +105,11 @@
 
                     var stack = document.createElement('div');
                     stack.className = 'message-stack';
+
+                    var senderLabel = document.createElement('small');
+                    senderLabel.className = 'message-sender-label';
+                    senderLabel.textContent = item.is_mine ? 'You' : farmerName;
+                    stack.appendChild(senderLabel);
 
                     var bubble = document.createElement('div');
                     bubble.className = 'message-bubble';
@@ -232,6 +248,7 @@
                         participantLocation.textContent = participant.location || 'Location not set';
                         participantAvatar.src = participant.image || FALLBACK_AVATAR;
                         participantAvatar.onerror = function () { participantAvatar.src = FALLBACK_AVATAR; };
+                        farmerName = participant.name || 'Farmer';
 
                         renderMessages(Array.isArray(data.messages) ? data.messages : [], {
                             forceBottom: forceBottom === true

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Measure Distance & Map Route - AgroMarket</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="../../assets/css/farmer-dashboard.css" />
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <style>
+        .map-container {
+            display: flex;
+            height: calc(100vh - 120px);
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .map-sidebar {
+            width: 380px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+        }
+
+        .map-view-panel {
+            flex: 1;
+            border: 1px solid rgba(124, 184, 67, 0.28);
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Leaflet Dark Mode hack */
+        .leaflet-tile-container {
+            filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+        }
+        .leaflet-container {
+            background: #0d1a05;
+        }
+
+        .metrics-card {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .metric-label {
+            font-size: 0.82rem;
+            color: #8fa088;
+        }
+
+        .metric-value {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .traffic-warning-box {
+            background: rgba(239, 83, 80, 0.1);
+            border: 1px solid rgba(239, 83, 80, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            color: #ef5350;
+            font-size: 0.8rem;
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .location-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .location-item {
+            font-size: 0.88rem;
+            color: #fff;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .location-item::before {
+            content: '•';
+            position: absolute;
+            left: 5px;
+            color: #7cb843;
+            font-size: 1.2rem;
+        }
+
+        .location-item.delivery::before {
+            color: #f44336;
+        }
+
+        .btn-confirm-route {
+            background: #7cb843;
+            color: #0b1504;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+            display: block;
+            transition: all 0.25s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-confirm-route:hover {
+            background: #8ecf4e;
+            box-shadow: 0 4px 15px rgba(124, 184, 67, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .back-link {
+            color: #8fa088;
+            text-decoration: none;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.2s;
+        }
+        .back-link:hover {
+            color: #7cb843;
+        }
+
+        /* Mobile Responsive Overrides */
+        @media (max-width: 900px) {
+            .map-container {
+                flex-direction: column-reverse;
+                height: auto;
+                gap: 16px;
+            }
+            .map-sidebar {
+                width: 100%;
+                height: auto;
+                overflow-y: visible;
+            }
+            .map-view-panel {
+                height: 320px;
+                width: 100%;
+            }
+        }
+
+        /* Mobile header back-link stacking */
+        .overview-head-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        @media (max-width: 768px) {
+            .overview-head-flex {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .overview-head-flex .back-link,
+            .overview-head-flex a {
+                align-self: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="dashboard-page">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div>
+                <div class="profile-block">
+                    <img id="sidebarProfileImage" src="../../figma/images (5).jpg" alt="Driver profile"
+                        class="profile-image" />
+                    <h2 id="sidebarProfileName" class="profile-name">My Driver Account</h2>
+                    <p id="sidebarProfileLocation" class="profile-location">Loading...</p>
+                </div>
+
+                <nav class="menu" aria-label="Sidebar menu">
+                    <a href="../../pages/customer/customer-marketplace.html" class="menu-item">
+                        <span class="menu-icon">&#9635;</span>
+                        Product
+                    </a>
+                    <a href="driver-dashboard.html" class="menu-item active">
+                        <span class="menu-icon">&#9638;</span>
+                        Overview
+                    </a>
+                    <a href="driver-dashboard.html?tab=active" class="menu-item">
+                        <span class="menu-icon">&#128666;</span>
+                        My Deliveries
+                    </a>
+                    <a href="driver-account.html" class="menu-item">
+                        <span class="menu-icon">&#9787;</span>
+                        Account Info
+                    </a>
+                </nav>
+            </div>
+
+            <a href="../../api/auth/logout.php" class="logout-btn">Logout</a>
+        </aside>
+
+        <!-- Main Panel -->
+        <section class="main-panel">
+            <header class="overview-head overview-head-flex">
+                <div>
+                    <h1>Route <span>Navigator</span></h1>
+                    <p id="dashboardSubline">Measure route distance, travel duration, and traffic congestion alert logs.</p>
+                </div>
+                <a href="driver-dashboard.html?tab=active" class="back-link">← Back to Dashboard</a>
+            </header>
+
+            <div class="map-container">
+                <!-- Sidebar info -->
+                <section class="map-sidebar">
+                    <div>
+                        <h3 id="orderCodeTitle" style="color: #7cb843; font-weight: 700; margin: 0 0 10px;">Order #ORD-LOADING</h3>
+                        <p style="font-size: 0.8rem; color: #8fa088; margin: 0 0 20px;">Calculate route parameters before picking up the goods.</p>
+                    </div>
+
+                    <!-- Pickup & Delivery Address -->
+                    <div class="metrics-card">
+                        <h4 style="margin: 0 0 8px; font-size: 0.85rem; color: #8fa088; text-transform: uppercase;">Addresses</h4>
+                        <div class="location-box">
+                            <div class="location-item">
+                                <strong>Pickup point (Farmer)</strong>
+                                <p id="pickupText" style="font-size:0.8rem; color:#bcc8b6; margin:3px 0 0;">Loading Address...</p>
+                            </div>
+                            <div class="location-item delivery">
+                                <strong>Delivery point (Consumer)</strong>
+                                <p id="deliveryText" style="font-size:0.8rem; color:#bcc8b6; margin:3px 0 0;">Loading Address...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Metrics -->
+                    <div class="metrics-card">
+                        <h4 style="margin: 0 0 8px; font-size: 0.85rem; color: #8fa088; text-transform: uppercase;">Route Metrics</h4>
+                        <div class="metric-row">
+                            <span class="metric-label">Estimated Distance</span>
+                            <span id="metricDistance" class="metric-value">0.0 km</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Travel Duration</span>
+                            <span id="metricDuration" class="metric-value">0 mins</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Road Condition</span>
+                            <span class="metric-value" style="color:#7cb843;">Smooth Highway</span>
+                        </div>
+                    </div>
+
+                    <!-- Traffic Alert -->
+                    <div id="trafficWarning" class="traffic-warning-box" style="display:none;">
+                        <span>⚠</span>
+                        <div id="trafficWarningText">Heavy congestion. Expect minor delay.</div>
+                    </div>
+
+                    <!-- Confirm Action -->
+                    <button type="button" id="confirmRouteBtn" class="btn-confirm-route" onclick="confirmRoute()">Confirm Route</button>
+                </section>
+
+                <!-- Interactive Map container -->
+                <div class="map-view-panel">
+                    <div id="map"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="../../assets/js/driver-sidebar.js"></script>
+    <script>
+        var params = new URLSearchParams(window.location.search);
+        var shipmentId = Number(params.get('shipment_id') || 0);
+
+        if (shipmentId <= 0) {
+            window.location.href = 'driver-dashboard.html';
+        }
+
+        var map, pickupMarker, deliveryMarker, routeLine;
+        var shipmentData = null;
+
+        // Coordinates around Sayednagar & Gulshan, Dhaka
+        var pickupCoords = [23.7984, 90.4285]; // Sayednagar Badda
+        var deliveryCoords = [23.7771, 90.4005]; // Gulshan-1
+
+        // Dynamic random route factors to make it feel alive and realistic
+        var distance = (3.5 + Math.random() * 5).toFixed(1); // 3.5 to 8.5 km
+        var duration = Math.round(distance * 3 + Math.random() * 5); // minutes
+
+        var trafficWarnings = [
+            "Heavy congestion detected near Pragati Sarani. Expect +5 mins delay.",
+            "Road works near Gulshan-1 Circle. Recommended detour taken.",
+            "Rush hour traffic congestion on main link road. Speed index: 22km/h.",
+            "Minor accident ahead. Outer lane is closed near destination."
+        ];
+        var warningActive = Math.random() > 0.4;
+        var warningText = trafficWarnings[Math.floor(Math.random() * trafficWarnings.length)];
+
+        function initMap() {
+            // Leaflet map initialization
+            map = L.map('map', { zoomControl: false }).setView([23.788, 90.415], 13);
+            L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            // Add markers
+            pickupMarker = L.marker(pickupCoords).addTo(map)
+                .bindPopup("<b>Pickup Location</b><br>Farmer Warehouse (Sayednagar)")
+                .openPopup();
+
+            deliveryMarker = L.marker(deliveryCoords).addTo(map)
+                .bindPopup("<b>Delivery Destination</b><br>Customer Address (Gulshan)");
+
+            // Route representation using a curved or polyline route
+            var controlPoint = [
+                (pickupCoords[0] + deliveryCoords[0]) / 2 + 0.005,
+                (pickupCoords[1] + deliveryCoords[1]) / 2 - 0.005
+            ];
+
+            routeLine = L.polyline([
+                pickupCoords,
+                controlPoint,
+                deliveryCoords
+            ], {
+                color: '#7cb843',
+                weight: 5,
+                opacity: 0.8,
+                dashArray: '10, 8'
+            }).addTo(map);
+
+            // Fit map boundary
+            var group = new L.featureGroup([pickupMarker, deliveryMarker, routeLine]);
+            map.fitBounds(group.getBounds().pad(0.15));
+        }
+
+        function loadShipmentDetails() {
+            fetch('../../api/driver/driver-shipments.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ action: 'get_shipment', shipment_id: shipmentId })
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (data && data.ok && data.shipment) {
+                    shipmentData = data.shipment;
+                    
+                    document.getElementById('orderCodeTitle').textContent = 'Order #' + (shipmentData.order_code || 'ORD-UNKNOWN');
+                    document.getElementById('pickupText').textContent = `${shipmentData.farmer_name} - ${shipmentData.farmer_address}`;
+                    document.getElementById('deliveryText').textContent = `${shipmentData.consumer_name} - ${shipmentData.shipping_address}`;
+                    
+                    // Set map popup labels matching details
+                    pickupMarker.getPopup().setContent(`<b>Pickup point (Farmer)</b><br>${shipmentData.farmer_name}<br><small>${shipmentData.farmer_address}</small>`);
+                    deliveryMarker.getPopup().setContent(`<b>Delivery destination</b><br>${shipmentData.consumer_name}<br><small>${shipmentData.shipping_address}</small>`);
+                    
+                    // Render Metrics
+                    document.getElementById('metricDistance').textContent = distance + ' km';
+                    document.getElementById('metricDuration').textContent = duration + ' mins';
+
+                    if (warningActive) {
+                        document.getElementById('trafficWarning').style.display = 'flex';
+                        document.getElementById('trafficWarningText').textContent = warningText;
+                    }
+                } else {
+                    window.location.href = 'driver-dashboard.html';
+                }
+            })
+            .catch(function (e) {
+                console.error(e);
+                window.location.href = 'driver-dashboard.html';
+            });
+        }
+
+        function confirmRoute() {
+            var btn = document.getElementById('confirmRouteBtn');
+            btn.disabled = true;
+            btn.textContent = 'Logging Route...';
+
+            fetch('../../api/driver/driver-shipment-action.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ action: 'confirm_route', shipment_id: shipmentId })
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (data && data.ok) {
+                    window.location.href = 'driver-pickup.html?shipment_id=' + shipmentId + '&est_days=' + Math.ceil(duration / 1440 || 1);
+                } else {
+                    alert(data.message || 'Failed to log route confirmation.');
+                    btn.disabled = false;
+                    btn.textContent = 'Confirm Route';
+                }
+            })
+            .catch(function (err) {
+                alert('Network error confirming route.');
+                btn.disabled = false;
+                btn.textContent = 'Confirm Route';
+            });
+        }
+
+        // Initialize view
+        initMap();
+        loadShipmentDetails();
+    </script>
+</body>
+
+</html>

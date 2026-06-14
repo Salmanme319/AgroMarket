@@ -28,6 +28,35 @@ ensureOrderShippingSchema($pdo);
 
 require_once __DIR__ . '/../api/shared/shipment-migrate.php';
 ensureShipmentSchema($pdo);
+ensureDriverRoleSchema($pdo);
+
+function ensureDriverRoleSchema(PDO $pdo): void
+{
+    static $hasRun = false;
+    if ($hasRun) {
+        return;
+    }
+    $hasRun = true;
+
+    // Retrieve column type of role column in users table
+    $stmt = $pdo->prepare(
+        'SELECT COLUMN_TYPE 
+         FROM information_schema.columns 
+         WHERE table_schema = DATABASE() 
+           AND table_name = "users" 
+           AND column_name = "role"'
+    );
+    $stmt->execute();
+    $row = $stmt->fetch();
+
+    if ($row) {
+        $columnType = (string)$row['COLUMN_TYPE'];
+        // If "driver" is not present in the ENUM options
+        if (strpos($columnType, 'driver') === false) {
+            $pdo->exec("ALTER TABLE users MODIFY COLUMN role ENUM('farmer','consumer','admin','driver') NOT NULL DEFAULT 'consumer'");
+        }
+    }
+}
 
 function ensurePerishableProductSchema(PDO $pdo): void
 {

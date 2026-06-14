@@ -232,6 +232,28 @@ try {
             ]);
         }
 
+        // Auto-create unassigned shipment
+        require_once __DIR__ . '/../shared/shipment-migrate.php';
+        $trackingCode = generateTrackingCode($pdo);
+        $insertShipment = $pdo->prepare(
+            'INSERT INTO shipments (order_id, driver_id, tracking_code, status, current_location, notes)
+             VALUES (:order_id, NULL, :tracking_code, "preparing", "Farmer Shop", "Order placed, awaiting driver acceptance")'
+        );
+        $insertShipment->execute([
+            ':order_id' => $orderId,
+            ':tracking_code' => $trackingCode,
+        ]);
+        $shipmentId = (int)$pdo->lastInsertId();
+
+        // Log initial shipment event
+        $insertEvent = $pdo->prepare(
+            'INSERT INTO shipment_events (shipment_id, status, location, description)
+             VALUES (:sid, "preparing", "Farmer Shop", "Order confirmed, preparing package for pickup")'
+        );
+        $insertEvent->execute([
+            ':sid' => $shipmentId,
+        ]);
+
         $createdOrders[] = [
             'order_id' => $orderId,
             'order_code' => $orderCode,

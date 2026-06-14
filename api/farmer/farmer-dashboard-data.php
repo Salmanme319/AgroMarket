@@ -49,7 +49,7 @@ try {
             COUNT(DISTINCT o.consumer_id) AS total_customers,
             COALESCE(SUM(CASE WHEN o.status = "completed" THEN oi.qty ELSE 0 END), 0) AS sold_items,
             COUNT(DISTINCT o.id) AS total_orders,
-            COALESCE(SUM(CASE WHEN o.status = "completed" THEN o.total_amount ELSE 0 END), 0) AS total_revenue
+            COALESCE(SUM(CASE WHEN o.status = "completed" THEN o.items_subtotal ELSE 0 END), 0) AS total_revenue
          FROM orders o
          LEFT JOIN order_items oi ON oi.order_id = o.id
          WHERE o.farmer_id = :farmer_id'

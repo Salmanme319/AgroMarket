@@ -73,7 +73,7 @@ body {
   border-radius: 18px;
   overflow: hidden;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   margin-bottom: 26px;
   border: 1px solid rgba(255, 255, 255, 0.1);
 }

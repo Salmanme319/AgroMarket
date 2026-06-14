@@ -17,7 +17,9 @@
             return Promise.resolve(null);
         }
 
-        return fetch(candidates[index], {
+        var url = candidates[index];
+        var connector = url.indexOf('?') !== -1 ? '&' : '?';
+        return fetch(url + connector + '_t=' + new Date().getTime(), {
             method: 'GET',
             credentials: 'same-origin'
         })
@@ -34,11 +36,35 @@
     }
 
     function resolveBasePath() {
-        var parts = window.location.pathname.split('/').filter(Boolean);
-        if (parts.length > 0 && parts[0].indexOf('.') === -1) {
-            return '/' + parts[0];
+        var path = window.location.pathname;
+        if (path.endsWith('/')) {
+            path = path.slice(0, -1);
         }
-
+        
+        var pagesIdx = path.indexOf('/pages/');
+        if (pagesIdx !== -1) {
+            return path.substring(0, pagesIdx);
+        }
+        
+        var apiIdx = path.indexOf('/api/');
+        if (apiIdx !== -1) {
+            return path.substring(0, apiIdx);
+        }
+        
+        var indexIdx = path.indexOf('/index.html');
+        if (indexIdx !== -1) {
+            return path.substring(0, indexIdx);
+        }
+        
+        var parts = path.split('/').filter(Boolean);
+        if (parts.length > 0) {
+            var lastPart = parts[parts.length - 1];
+            if (lastPart.indexOf('.') !== -1) {
+                parts.pop();
+            }
+            return '/' + parts.join('/');
+        }
+        
         return '';
     }
 
@@ -150,4 +176,89 @@
         .catch(function () {
             // Sidebar keeps default values if request fails
         });
+
+    function setupMobileLayout() {
+        var sidebar = document.querySelector('.sidebar');
+        var dashboardPage = document.querySelector('.dashboard-page');
+        if (!sidebar || !dashboardPage || document.querySelector('.mobile-header')) {
+            return;
+        }
+
+        // Create backdrop
+        var backdrop = document.createElement('div');
+        backdrop.className = 'sidebar-backdrop';
+        document.body.appendChild(backdrop);
+
+        // Create mobile header
+        var mobileHeader = document.createElement('header');
+        mobileHeader.className = 'mobile-header';
+
+        // Hamburger icon
+        var hamburger = document.createElement('button');
+        hamburger.className = 'hamburger-btn';
+        hamburger.setAttribute('aria-label', 'Toggle Menu');
+        hamburger.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>';
+
+        // Title / Brand
+        var brand = document.createElement('div');
+        brand.className = 'mobile-brand';
+        var pageTitle = (document.title || 'AgroMarket').split(' - ')[0];
+        brand.innerHTML = '<span class="brand-logo">🌱</span> <span class="brand-text">' + pageTitle + '</span>';
+
+        // Profile thumbnail image
+        var profileImg = document.createElement('img');
+        profileImg.className = 'mobile-profile-img';
+        profileImg.src = '../../figma/images (5).jpg'; // fallback default
+
+        var sidebarImg = document.getElementById('sidebarProfileImage');
+        if (sidebarImg) {
+            profileImg.src = sidebarImg.src;
+            // MutationObserver to sync source
+            var obs = new MutationObserver(function() {
+                profileImg.src = sidebarImg.src;
+            });
+            obs.observe(sidebarImg, { attributes: true, attributeFilter: ['src'] });
+        }
+
+        mobileHeader.appendChild(hamburger);
+        mobileHeader.appendChild(brand);
+        mobileHeader.appendChild(profileImg);
+
+        // Insert at start of dashboardPage
+        dashboardPage.insertBefore(mobileHeader, dashboardPage.firstChild);
+
+        function toggleSidebar() {
+            var isOpen = sidebar.classList.contains('open');
+            if (isOpen) {
+                sidebar.classList.remove('open');
+                backdrop.classList.remove('open');
+            } else {
+                sidebar.classList.add('open');
+                backdrop.classList.add('open');
+            }
+        }
+
+        hamburger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            toggleSidebar();
+        });
+
+        backdrop.addEventListener('click', toggleSidebar);
+
+        // Close sidebar on menu-item click
+        var items = sidebar.querySelectorAll('.menu-item');
+        for (var i = 0; i < items.length; i++) {
+            items[i].addEventListener('click', function() {
+                if (sidebar.classList.contains('open')) {
+                    toggleSidebar();
+                }
+            });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupMobileLayout);
+    } else {
+        setupMobileLayout();
+    }
 })();

@@ -18,7 +18,7 @@
         <div class="nav-inner">
             <a href="../../index.html" class="logo">
                 <div class="logo-icon">
-                    <img src="../../image/WhatsApp Image 2026-03-14 at 11.29.15 PM.jpeg" alt="AgroMarket logo" />
+                    <img src="../../image/uploads/home/logo.png" alt="AgroMarket logo" />
                 </div>
                 <span class="logo-text">AgroMarket</span>
             </a>
@@ -75,7 +75,7 @@
         <div class="footer-inner">
             <div class="footer-brand">
                 <a href="../../index.html" class="footer-logo" aria-label="AgroMarket Home">
-                    <img src="../../image/WhatsApp Image 2026-03-14 at 11.29.15 PM.jpeg" alt="AgroMarket logo" />
+                    <img src="../../image/uploads/home/logo.png" alt="AgroMarket logo" />
                     <span class="footer-logo-text">AgroMarket</span>
                 </a>
                 <p>Discover local freshness, support nearby farmers, and enjoy high-quality food from trusted
@@ -131,43 +131,8 @@
             var productSearchInput = document.getElementById('productSearchInput');
             var navCartLink = document.getElementById('navCartLink');
             var navCartCount = document.getElementById('navCartCount');
-            var navPrimaryBtn = document.getElementById('navPrimaryBtn');
-            var navSecondaryBtn = document.getElementById('navSecondaryBtn');
             var trustedFarmersGrid = document.getElementById('trustedFarmersGrid');
             var trustedFarmersEmpty = document.getElementById('trustedFarmersEmpty');
-
-            function updateNavByAuthState() {
-                if (canCheckout) {
-                    if (navCartLink) {
-                        navCartLink.style.display = 'inline-flex';
-                    }
-
-                    if (navPrimaryBtn) {
-                        navPrimaryBtn.textContent = 'My Account';
-                        navPrimaryBtn.href = 'customer-account.html';
-                    }
-
-                    if (navSecondaryBtn) {
-                        navSecondaryBtn.textContent = 'Logout';
-                        navSecondaryBtn.href = '../../api/auth/logout.php';
-                    }
-                    return;
-                }
-
-                if (navCartLink) {
-                    navCartLink.style.display = 'none';
-                }
-
-                if (navPrimaryBtn) {
-                    navPrimaryBtn.textContent = 'Login';
-                    navPrimaryBtn.href = '../auth/Login.html';
-                }
-
-                if (navSecondaryBtn) {
-                    navSecondaryBtn.textContent = 'Sign Up';
-                    navSecondaryBtn.href = '../auth/Registration.html';
-                }
-            }
 
             function readCartItems() {
                 try {
@@ -397,7 +362,6 @@
                         }
 
                         canCheckout = data.can_checkout === true;
-                        updateNavByAuthState();
 
                         productsCache = Array.isArray(data.products) ? data.products : [];
                         renderChips(Array.isArray(data.categories) ? data.categories : ['All']);
@@ -435,11 +399,10 @@
             });
 
             updateCartCount();
-            updateNavByAuthState();
             loadMarketplace();
         })();
     </script>
-    <script src="../../assets/js/customer-navbar-auth.js"></script>
+    <script src="../../assets/js/customer-navbar-auth.js?v=1.0.1"></script>
 </body>
 
 </html>

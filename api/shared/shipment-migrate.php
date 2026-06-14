@@ -30,6 +30,7 @@ function ensureShipmentSchema(PDO $pdo): void
             CREATE TABLE shipments (
                 id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
                 order_id BIGINT UNSIGNED NOT NULL,
+                driver_id BIGINT UNSIGNED NULL,
                 tracking_code VARCHAR(50) NOT NULL UNIQUE,
                 carrier_name VARCHAR(100) DEFAULT "AgroMarket Delivery",
                 status ENUM("preparing","shipped","in_transit","out_for_delivery","delivered") DEFAULT "preparing",
@@ -40,9 +41,25 @@ function ensureShipmentSchema(PDO $pdo): void
                 notes TEXT NULL,
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
                 updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+                FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+                FOREIGN KEY (driver_id) REFERENCES users(id) ON DELETE SET NULL
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
         ');
+    } else {
+        // Check if driver_id column exists
+        $colCheck = $pdo->prepare(
+            'SELECT COUNT(*) AS total
+             FROM information_schema.columns
+             WHERE table_schema = DATABASE()
+               AND table_name = "shipments"
+               AND column_name = "driver_id"'
+        );
+        $colCheck->execute();
+        $driverColExists = (int)($colCheck->fetch()['total'] ?? 0) > 0;
+        if (!$driverColExists) {
+            $pdo->exec('ALTER TABLE shipments ADD COLUMN driver_id BIGINT UNSIGNED NULL AFTER order_id');
+            $pdo->exec('ALTER TABLE shipments ADD CONSTRAINT fk_shipments_driver FOREIGN KEY (driver_id) REFERENCES users(id) ON DELETE SET NULL');
+        }
     }
 
     // Check if shipment_events table exists

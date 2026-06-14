@@ -5,6 +5,9 @@ session_start();
 require_once __DIR__ . '/../../config/database.php';
 
 header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Cache-Control: post-check=0, pre-check=0', false);
+header('Pragma: no-cache');
 
 $userId = (int)($_SESSION['user_id'] ?? 0);
 if ($userId <= 0) {
@@ -47,6 +50,7 @@ try {
         'role' => $role,
         'is_customer' => $role === 'consumer',
         'is_farmer' => $role === 'farmer',
+        'is_driver' => $role === 'driver',
         'is_admin' => $role === 'admin',
     ]);
 } catch (Throwable $e) {

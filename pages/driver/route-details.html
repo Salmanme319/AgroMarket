@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Order Route Details - AgroMarket</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="../../assets/css/landing.css" />
+    <link rel="stylesheet" href="../../assets/css/customer-shipment.css" />
+    <style>
+        .details-container {
+            max-width: 950px;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .tracking-box-layout {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 25px;
+        }
+
+        @media (max-width: 850px) {
+            .tracking-box-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .details-card-theme {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 24px;
+            backdrop-filter: blur(10px);
+        }
+
+        .driver-controls {
+            border: 1px solid rgba(124, 184, 67, 0.35);
+            background: rgba(124, 184, 67, 0.02);
+        }
+
+        .btn-update {
+            background: #7cb843;
+            color: #0b1504;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            width: 100%;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            margin-top: 10px;
+            transition: all 0.2s;
+        }
+
+        .btn-update:hover {
+            background: #8ecf4e;
+            box-shadow: 0 4px 15px rgba(124, 184, 67, 0.4);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            font-size: 0.82rem;
+            color: #8fa088;
+        }
+
+        .form-control {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 10px;
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.88rem;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: #7cb843;
+        }
+
+        .package-info-block {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.88rem;
+        }
+
+        .info-row span {
+            color: #8fa088;
+        }
+
+        .info-row strong {
+            color: #fff;
+            text-align: right;
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 15px;
+            margin-bottom: 10px;
+        }
+
+        .back-btn-role {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #bcc8b6;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.82rem;
+            transition: all 0.2s;
+        }
+
+        .back-btn-role:hover {
+            border-color: #7cb843;
+            color: #fff;
+        }
+
+        @media (max-width: 850px) {
+            .header-section {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            .back-btn-role {
+                width: 100%;
+                text-align: center;
+            }
+            .navbar .logo-text {
+                font-size: 1.1rem;
+            }
+            #userRoleIndicator {
+                font-size: 0.75rem !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Top Header -->
+    <header class="navbar" style="background: rgba(11, 21, 4, 0.95); position: static;">
+        <div class="nav-inner">
+            <a href="../../index.html" class="logo">
+                <div class="logo-icon">
+                    <img src="../../image/uploads/home/logo.png" alt="AgroMarket logo" />
+                </div>
+                <span class="logo-text">AgroMarket</span>
+            </a>
+            <div style="font-size: 0.9rem; color: #7cb843; font-weight: 600;" id="userRoleIndicator">Route Details Tracker</div>
+        </div>
+    </header>
+
+    <main class="details-container">
+        <!-- Header Row -->
+        <div class="header-section">
+            <div>
+                <h1 id="orderCodeTitle" style="font-size: 1.8rem; font-weight: 700; color: #fff; margin: 0 0 5px;">Order #ORD-LOADING</h1>
+                <p id="trackingCodeText" style="font-size: 0.85rem; color: #8fa088; margin: 0;">Tracking ID: -</p>
+            </div>
+            <a href="#" id="backBtn" class="back-btn-role">← Back to Dashboard</a>
+        </div>
+
+        <!-- Stepper progress bar -->
+        <div class="details-card-theme">
+            <div id="stepper" class="stepper" style="margin: 10px 0;">
+                <div class="stepper-progress" id="stepperProgress"></div>
+                <div class="step" data-status="preparing">
+                    <div class="step-dot">&#128230;</div>
+                    <span class="step-label">Preparing</span>
+                </div>
+                <div class="step" data-status="shipped">
+                    <div class="step-dot">&#128666;</div>
+                    <span class="step-label">Shipped</span>
+                </div>
+                <div class="step" data-status="in_transit">
+                    <div class="step-dot">&#128667;</div>
+                    <span class="step-label">In Transit</span>
+                </div>
+                <div class="step" data-status="out_for_delivery">
+                    <div class="step-dot">&#128587;</div>
+                    <span class="step-label">Out for Delivery</span>
+                </div>
+                <div class="step" data-status="delivered">
+                    <div class="step-dot">&#9989;</div>
+                    <span class="step-label">Delivered</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Details Grid Layout -->
+        <div class="tracking-box-layout">
+            <!-- Left Side: Shipment Timeline -->
+            <div class="details-card-theme">
+                <h3 style="margin: 0 0 20px; font-weight: 700; color: #fff;">📋 Shipment Transit Timeline</h3>
+                <div id="timelineContainer" class="timeline">
+                    <!-- Events will load here dynamically -->
+                </div>
+            </div>
+
+            <!-- Right Side: Info Card & Driver Actions -->
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <!-- Package Details Card -->
+                <div class="details-card-theme package-info-block">
+                    <h3 style="margin: 0 0 5px; font-size: 0.9rem; color: #8fa088; text-transform: uppercase;">Package Details</h3>
+                    <div class="info-row">
+                        <span>Recipient</span>
+                        <strong id="infoRecipientName">-</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Delivery Address</span>
+                        <strong id="infoAddress">-</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Farmer</span>
+                        <strong id="infoFarmerName">-</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Pickup Point</span>
+                        <strong id="infoFarmerAddress">-</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Items Subtotal</span>
+                        <strong id="infoSubtotal">৳0.00</strong>
+                    </div>
+                    <div class="info-row" style="border-top:1px solid rgba(255,255,255,0.05); padding-top:8px;">
+                        <span>Estimated Delivery</span>
+                        <strong id="infoEstDate" style="color: #7cb843;">-</strong>
+                    </div>
+                </div>
+
+                <!-- Driver Actions panel (Only visible to drivers) -->
+                <div id="driverControlsPanel" class="details-card-theme driver-controls" style="display:none;">
+                    <h3 style="margin: 0 0 15px; font-weight: 700; color: #7cb843; font-size: 1rem;">⚙ Update Shipment Stage</h3>
+                    
+                    <div class="form-group">
+                        <label for="statusSelect" class="form-label">Next Stage</label>
+                        <select id="statusSelect" class="form-control">
+                            <option value="sorting_center">Sorting Center (In Transit)</option>
+                            <option value="on_the_way">Out for Delivery</option>
+                            <option value="delivered">Delivered (Complete Order)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="locationInput" class="form-label">Current Checkpoint Location</label>
+                        <input type="text" id="locationInput" class="form-control" placeholder="e.g. Gulshan Transit Hub, Dhaka" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notesInput" class="form-label">Delivery Notes / Remarks</label>
+                        <textarea id="notesInput" class="form-control" rows="3" placeholder="e.g. Package arrived at local sorting facility..."></textarea>
+                    </div>
+
+                    <button type="button" id="updateStageBtn" class="btn-update" onclick="updateShipmentStage()">Update Progress Stage</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        var params = new URLSearchParams(window.location.search);
+        var shipmentId = Number(params.get('shipment_id') || 0);
+
+        if (shipmentId <= 0) {
+            alert('No shipment selected.');
+            window.location.href = '../../index.html';
+        }
+
+        var userRole = null;
+        var shipmentData = null;
+        var STATUSES = ['preparing', 'shipped', 'in_transit', 'out_for_delivery', 'delivered'];
+
+        function formatDate(raw) {
+            if (!raw) return '-';
+            var d = new Date(raw);
+            if (isNaN(d.getTime())) return raw;
+            return d.toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+        }
+
+        function formatDateShort(raw) {
+            if (!raw) return '-';
+            var d = new Date(raw);
+            if (isNaN(d.getTime())) return raw;
+            return d.toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' });
+        }
+
+        function statusLabel(s) {
+            var map = {
+                'preparing': 'Preparing', 'shipped': 'Shipped',
+                'in_transit': 'In Transit', 'sorting_center': 'Sorting Center',
+                'on_the_way': 'Out for Delivery', 'delivered': 'Delivered'
+            };
+            return map[s] || s;
+        }
+
+        // Stepper Progress
+        function updateStepper(currentStatus) {
+            var idx = STATUSES.indexOf(currentStatus);
+            if (idx < 0) idx = 0;
+
+            var steps = Array.prototype.slice.call(document.querySelectorAll('#stepper .step'));
+            steps.forEach(function (step, i) {
+                step.classList.remove('completed', 'active');
+                if (i < idx) step.classList.add('completed');
+                if (i === idx) step.classList.add('active');
+            });
+
+            var totalSteps = STATUSES.length - 1;
+            var progressPercent = totalSteps > 0 ? (idx / totalSteps) * 100 : 0;
+            var stepperWidth = document.getElementById('stepper').offsetWidth;
+            var progressWidth = (progressPercent / 100) * (stepperWidth - 80);
+            document.getElementById('stepperProgress').style.width = progressWidth + 'px';
+        }
+
+        // Fetch user session status to dynamically adapt UI controls & back link
+        function checkSessionRole() {
+            return fetch('../../api/auth/session-status.php?_t=' + new Date().getTime(), {
+                method: 'GET',
+                credentials: 'same-origin'
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (data && data.ok && data.is_authenticated) {
+                    userRole = data.role;
+                    document.getElementById('userRoleIndicator').textContent = 'AgroMarket Tracking (' + ucwords(userRole) + ')';
+                    
+                    var backBtn = document.getElementById('backBtn');
+                    if (userRole === 'driver') {
+                        document.getElementById('driverControlsPanel').style.display = 'block';
+                        backBtn.href = '../driver/driver-dashboard.html?tab=active';
+                    } else if (userRole === 'farmer') {
+                        backBtn.href = '../farmer/farmer-shipment.html';
+                    } else if (userRole === 'consumer') {
+                        backBtn.href = '../customer/customer-shipment.html';
+                    }
+                } else {
+                    document.getElementById('backBtn').href = '../../index.html';
+                }
+            })
+            .catch(function () {
+                document.getElementById('backBtn').href = '../../index.html';
+            });
+        }
+
+        function ucwords(str) {
+            if (!str) return '';
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        function renderTimeline(events) {
+            var timelineContainer = document.getElementById('timelineContainer');
+            timelineContainer.innerHTML = '';
+
+            if (!events || events.length === 0) {
+                timelineContainer.innerHTML = '<p class="timeline-empty">No shipment timeline details recorded yet.</p>';
+                return;
+            }
+
+            events.forEach(function (evt) {
+                var item = document.createElement('div');
+                item.className = 'timeline-item';
+
+                var dot = document.createElement('div');
+                dot.className = 'timeline-dot';
+                item.appendChild(dot);
+
+                var st = document.createElement('p');
+                st.className = 'timeline-status';
+                st.textContent = statusLabel(evt.status || '');
+                item.appendChild(st);
+
+                var time = document.createElement('p');
+                time.className = 'timeline-time';
+                time.textContent = formatDate(evt.event_at || '');
+                item.appendChild(time);
+
+                if (evt.location) {
+                    var loc = document.createElement('p');
+                    loc.className = 'timeline-location';
+                    loc.textContent = evt.location;
+                    item.appendChild(loc);
+                }
+
+                if (evt.description) {
+                    var desc = document.createElement('p');
+                    desc.className = 'timeline-desc';
+                    desc.textContent = evt.description;
+                    item.appendChild(desc);
+                }
+
+                timelineContainer.appendChild(item);
+            });
+        }
+
+        function loadShipmentDetails() {
+            // Fetch using driver-shipments (which handles unclaimed and claimed access)
+            fetch('../../api/driver/driver-shipments.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ action: 'get_shipment', shipment_id: shipmentId })
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (data && data.ok && data.shipment) {
+                    shipmentData = data.shipment;
+
+                    document.getElementById('orderCodeTitle').textContent = 'Order #' + shipmentData.order_code;
+                    document.getElementById('trackingCodeText').textContent = 'Tracking ID: ' + shipmentData.tracking_code;
+                    
+                    document.getElementById('infoRecipientName').textContent = shipmentData.consumer_name;
+                    document.getElementById('infoAddress').textContent = shipmentData.shipping_address || 'Not set';
+                    document.getElementById('infoFarmerName').textContent = shipmentData.farmer_name;
+                    document.getElementById('infoFarmerAddress').textContent = shipmentData.farmer_address;
+                    document.getElementById('infoSubtotal').textContent = '৳' + (shipmentData.total_amount - shipmentData.shipping_fee).toFixed(2);
+                    document.getElementById('infoEstDate').textContent = shipmentData.estimated_delivery ? formatDateShort(shipmentData.estimated_delivery) : 'Not scheduled';
+
+                    // Update Stepper
+                    setTimeout(function () { updateStepper(shipmentData.shipment_status || 'preparing'); }, 100);
+
+                    // Render timeline events
+                    renderTimeline(shipmentData.events);
+                } else {
+                    alert('Access denied or shipment not found.');
+                    window.location.href = '../../index.html';
+                }
+            })
+            .catch(function (e) {
+                console.error(e);
+                alert('Network error loading details.');
+            });
+        }
+
+        function updateShipmentStage() {
+            var selectVal = document.getElementById('statusSelect').value;
+            var locVal = document.getElementById('locationInput').value.trim();
+            var notesVal = document.getElementById('notesInput').value.trim();
+
+            if (locVal === '') {
+                alert('Please enter the current checkpoint location name.');
+                return;
+            }
+
+            var btn = document.getElementById('updateStageBtn');
+            btn.disabled = true;
+            btn.textContent = 'Updating stage...';
+
+            fetch('../../api/driver/driver-shipment-action.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({
+                    action: 'update_status',
+                    shipment_id: shipmentId,
+                    status: selectVal,
+                    location: locVal,
+                    notes: notesVal
+                })
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                btn.disabled = false;
+                btn.textContent = 'Update Progress Stage';
+                
+                if (data && data.ok) {
+                    document.getElementById('locationInput').value = '';
+                    document.getElementById('notesInput').value = '';
+                    loadShipmentDetails();
+                } else {
+                    alert(data.message || 'Failed to update stage.');
+                }
+            })
+            .catch(function () {
+                alert('Network error updating shipment stage.');
+                btn.disabled = false;
+                btn.textContent = 'Update Progress Stage';
+            });
+        }
+
+        // Initialize view
+        checkSessionRole().then(loadShipmentDetails);
+    </script>
+</body>
+
+</html>

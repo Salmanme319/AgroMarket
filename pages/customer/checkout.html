@@ -18,7 +18,7 @@
         <div class="nav-inner">
             <a href="../../index.html" class="logo">
                 <div class="logo-icon">
-                    <img src="../../image/WhatsApp Image 2026-03-14 at 11.29.15 PM.jpeg" alt="AgroMarket logo" />
+                    <img src="../../image/uploads/home/logo.png" alt="AgroMarket logo" />
                 </div>
                 <span class="logo-text">AgroMarket</span>
             </a>
@@ -49,7 +49,6 @@
         <section class="checkout-grid">
             <div class="checkout-left">
                 <article class="info-card">
-                    <div class="icon">&#128205;</div>
                     <div class="content">
                         <div class="title-row">
                             <h2>Your location</h2>
@@ -60,7 +59,6 @@
                 </article>
 
                 <article class="info-card">
-                    <div class="icon">&#128100;</div>
                     <div class="content">
                         <div class="title-row">
                             <h2>Personal Details</h2>
@@ -101,6 +99,14 @@
                 <button id="placeOrderBtn" type="button" class="place-order-btn">Place Order</button>
                 <p id="checkoutMessage" class="checkout-message"></p>
             </aside>
+        </section>
+
+        <section id="successPopup" class="success-popup" aria-hidden="true">
+            <div class="success-popup-dialog" role="status" aria-live="polite">
+                <div class="success-popup-badge">Success</div>
+                <h2 id="successPopupTitle">Order placed successfully</h2>
+                <p id="successPopupMessage">Redirecting to home page in 4 seconds...</p>
+            </div>
         </section>
 
         <section id="profileModal" class="profile-modal" aria-hidden="true">
@@ -151,7 +157,7 @@
         <div class="footer-inner">
             <div class="footer-brand">
                 <a href="../../index.html" class="footer-logo" aria-label="AgroMarket Home">
-                    <img src="../../image/WhatsApp Image 2026-03-14 at 11.29.15 PM.jpeg" alt="AgroMarket logo" />
+                    <img src="../../image/uploads/home/logo.png" alt="AgroMarket logo" />
                     <span class="footer-logo-text">AgroMarket</span>
                 </a>
                 <p>Discover local freshness, support nearby farmers, and enjoy high-quality food from trusted
@@ -219,8 +225,12 @@
             var profileDistrict = document.getElementById('profileDistrict');
             var profileDivision = document.getElementById('profileDivision');
             var profileFormMessage = document.getElementById('profileFormMessage');
+            var successPopup = document.getElementById('successPopup');
+            var successPopupTitle = document.getElementById('successPopupTitle');
+            var successPopupMessage = document.getElementById('successPopupMessage');
             var liveCartItems = [];
             var shippingFee = 60;
+            var redirectTimeoutId = null;
 
             var profileState = {
                 full_name: 'Customer',
@@ -396,6 +406,26 @@
                 profileModal.setAttribute('aria-hidden', 'true');
             }
 
+            function showSuccessPopup(message) {
+                if (!successPopup || !successPopupMessage) {
+                    window.location.href = 'customer-marketplace.html#productsSection';
+                    return;
+                }
+
+                if (redirectTimeoutId) {
+                    clearTimeout(redirectTimeoutId);
+                }
+
+                successPopupTitle.textContent = 'Order placed successfully';
+                successPopupMessage.textContent = message || 'Redirecting to product page in 4 seconds...';
+                successPopup.classList.add('open');
+                successPopup.setAttribute('aria-hidden', 'false');
+
+                redirectTimeoutId = window.setTimeout(function () {
+                    window.location.href = 'customer-marketplace.html#productsSection';
+                }, 4000);
+            }
+
             function loadProfile() {
                 fetch(CHECKOUT_API_URL, {
                     method: 'GET',
@@ -494,6 +524,12 @@
                         checkoutMessage.textContent = orderCodes.length
                             ? 'Order placed successfully: ' + orderCodes.join(', ')
                             : 'Order placed successfully.';
+
+                        showSuccessPopup(
+                            orderCodes.length
+                                ? 'Your order code(s): ' + orderCodes.join(', ') + '. Redirecting to product page in 4 seconds...'
+                                : 'Redirecting to product page in 4 seconds...'
+                        );
                     })
                     .catch(function () {
                         checkoutMessage.textContent = 'Network error while placing order.';
@@ -584,7 +620,7 @@
             loadProfile();
         })();
     </script>
-    <script src="../../assets/js/customer-navbar-auth.js"></script>
+    <script src="../../assets/js/customer-navbar-auth.js?v=1.0.1"></script>
 </body>
 
 </html>

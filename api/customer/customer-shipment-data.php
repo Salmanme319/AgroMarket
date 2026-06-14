@@ -101,6 +101,7 @@ try {
                 'items' => $orderItems,
             ],
             'shipment' => $shipment ? [
+                'id' => (int)$shipment['id'],
                 'tracking_code' => (string)$shipment['tracking_code'],
                 'carrier_name' => (string)$shipment['carrier_name'],
                 'status' => (string)$shipment['status'],
@@ -120,7 +121,7 @@ try {
             'SELECT
                 o.id AS order_id, o.order_code, o.status AS order_status, o.placed_at,
                 o.total_amount,
-                s.tracking_code, s.status AS shipment_status,
+                s.id AS shipment_id, s.tracking_code, s.status AS shipment_status,
                 s.estimated_delivery, s.current_location,
                 f.full_name AS farmer_name,
                 GROUP_CONCAT(oi.product_name_snapshot SEPARATOR ", ") AS products
@@ -142,6 +143,7 @@ try {
                 'order_id' => (int)$row['order_id'],
                 'order_code' => (string)$row['order_code'],
                 'order_status' => (string)$row['order_status'],
+                'shipment_id' => (int)$row['shipment_id'],
                 'tracking_code' => (string)$row['tracking_code'],
                 'shipment_status' => (string)$row['shipment_status'],
                 'estimated_delivery' => (string)($row['estimated_delivery'] ?? ''),
